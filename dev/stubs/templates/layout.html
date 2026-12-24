@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaseLedger</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body class="max-w-5xl mx-auto p-4">
+  <nav class="flex gap-4 items-center border-b pb-2 mb-4">
+    <a class="underline" href="/vault">Vault</a>
+    <a class="underline" href="/ask">Ask the Case</a>
+    <label class="ml-auto text-sm">Demo user
+      <select id="user" onchange="document.cookie = 'user=' + this.value + '; path=/; SameSite=Strict'; location.reload()">
+        <option value="">choose</option><option value="meera">meera (investigator)</option>
+        <option value="ravi">ravi (custodian)</option><option value="anu">anu (auditor)</option>
+      </select>
+    </label>
+  </nav>
+  <script>document.getElementById('user').value = (document.cookie.match(/(?:^|; )user=([^;]*)/) || [])[1] || '';</script>
+  {% block content %}{% endblock %}
+</body>
+</html>

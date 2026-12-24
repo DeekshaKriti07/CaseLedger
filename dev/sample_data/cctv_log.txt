@@ -1,0 +1,6 @@
+2026-03-12 21:45 Door D1 main entrance Badge B-101 ENTRY
+2026-03-12 22:05 Door D1 main entrance Badge B-101 EXIT
+2026-03-12 22:15 Door D2 loading bay Badge B-104 ENTRY
+2026-03-12 22:40 Door D2 loading bay Badge B-104 EXIT
+2026-03-12 22:52 Door D3 office Badge B-107 ENTRY
+2026-03-12 23:10 Door D3 office Badge B-107 EXIT
