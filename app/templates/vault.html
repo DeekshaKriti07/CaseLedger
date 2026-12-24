@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block content %}
+<section x-data="vault()" x-init="load()">
+  <h1 class="text-2xl font-semibold">Evidence Vault</h1>
+  <p class="text-sm text-gray-600">A matching hash shows a file has not changed since upload. It does not show that its content is true.</p>
+
+  <form class="my-4 flex flex-wrap gap-3 items-end" @submit.prevent="upload($event.target)">
+    <label class="text-sm">File
+      <input class="block" type="file" name="file" accept=".txt,.pdf,.docx" required>
+    </label>
+    <label class="text-sm">Type
+      <select class="block border rounded p-1" name="doc_type">
+        <option>statement</option><option>log</option><option>chat</option><option>report</option>
+      </select>
+    </label>
+    <button class="border rounded px-3 py-1" :disabled="busy" x-text="busy ? 'Uploading…' : 'Upload'"></button>
+  </form>
+  <p role="status" class="text-sm" x-text="message"></p>
+
+  <p x-show="loading">Loading…</p>
+  <p x-show="!loading && !items.length">No evidence uploaded yet.</p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm" x-show="items.length">
+      <thead><tr class="text-left border-b"><th>File</th><th>Type</th><th>Holder</th><th>SHA-256</th><th>Integrity</th><th>History</th></tr></thead>
+      <tbody>
+        <template x-for="item in items" :key="item.id">
+          <tr class="border-b align-top">
+            <td class="py-2">
+              <span x-text="item.filename"></span>
+              <button class="underline ml-2" x-show="!item.indexed" @click="reindex(item.id)">Retry indexing</button>
+            </td>
+            <td x-text="item.doc_type"></td>
+            <td x-text="item.holder"></td>
+            <td><code :title="item.sha256" x-text="item.sha256.slice(0, 12)"></code></td>
+            <td>
+              <button class="underline" @click="verify(item.id)">Verify</button>
+              <strong class="ml-2" x-show="status[item.id]"
+                      :class="status[item.id]?.status === 'MATCH' ? 'text-green-700' : 'text-red-700'"
+                      x-text="status[item.id] && (status[item.id].status + (status[item.id].reason ? ': ' + status[item.id].reason : ''))"></strong>
+            </td>
+            <td>
+              <button class="underline" @click="history(item.id)">Show</button>
+              <ul><template x-for="event in events[item.id] || []">
+                <li x-text="event.ts + ' · ' + event.action + ' · ' + event.user"></li>
+              </template></ul>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</section>
+<script>
+function vault() {
+  return {
+    items: [], status: {}, events: {}, message: '', busy: false, loading: true,
+    async call(url, options) {
+      const response = await fetch(url, options);
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || 'Request failed');
+      return body;
+    },
+    async guard(action) {
+      try { await action(); } catch (error) { this.message = error.message; }
+    },
+    async load() {
+      await this.guard(async () => { this.items = await this.call('/api/evidence'); });
+      this.loading = false;
+    },
+    async upload(form) {
+      this.busy = true;
+      await this.guard(async () => {
+        const saved = await this.call('/api/evidence', { method: 'POST', body: new FormData(form) });
+        this.message = saved.index_error || saved.facts_error || `Sealed ${saved.filename}`;
+        form.reset();
+        await this.load();
+      });
+      this.busy = false;
+    },
+    verify(id) { return this.guard(async () => { this.status[id] = await this.call(`/api/evidence/${id}/verify`); }); },
+    history(id) { return this.guard(async () => { this.events[id] = await this.call(`/api/evidence/${id}/timeline`); }); },
+    reindex(id) {
+      return this.guard(async () => {
+        const result = await this.call(`/api/evidence/${id}/reindex`, { method: 'POST' });
+        this.message = result.index_error || 'Indexed';
+        await this.load();
+      });
+    },
+  };
+}
+</script>
+{% endblock %}

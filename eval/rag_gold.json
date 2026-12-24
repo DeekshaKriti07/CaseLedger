@@ -1,0 +1,117 @@
+[
+  {
+    "q": "Which badge entered through door D2?",
+    "answerable": true,
+    "doc": "cctv_log.txt"
+  },
+  {
+    "q": "When did badge B-104 exit the loading bay?",
+    "answerable": true,
+    "doc": "cctv_log.txt"
+  },
+  {
+    "q": "Who used the office door D3?",
+    "answerable": true,
+    "doc": "cctv_log.txt"
+  },
+  {
+    "q": "What did the night guard see near the loading bay?",
+    "answerable": true,
+    "doc": "statement_arun.txt"
+  },
+  {
+    "q": "How many cartons did Arun count beside the van?",
+    "answerable": true,
+    "doc": "statement_arun.txt"
+  },
+  {
+    "q": "When did Arun start his shift?",
+    "answerable": true,
+    "doc": "statement_arun.txt"
+  },
+  {
+    "q": "Where were the copper fittings stored?",
+    "answerable": true,
+    "doc": "statement_priya.txt"
+  },
+  {
+    "q": "How many cartons did the stock register show?",
+    "answerable": true,
+    "doc": "statement_priya.txt"
+  },
+  {
+    "q": "When did Priya close the stock register?",
+    "answerable": true,
+    "doc": "statement_priya.txt"
+  },
+  {
+    "q": "How did Vikram go home?",
+    "answerable": true,
+    "doc": "statement_vikram.txt"
+  },
+  {
+    "q": "Where did Vikram park the forklift?",
+    "answerable": true,
+    "doc": "statement_vikram.txt"
+  },
+  {
+    "q": "Why did Vikram say he might come back?",
+    "answerable": true,
+    "doc": "chat_export.txt"
+  },
+  {
+    "q": "What did Vikram ask about the camera?",
+    "answerable": true,
+    "doc": "chat_export.txt"
+  },
+  {
+    "q": "Was the lock on door D2 damaged?",
+    "answerable": true,
+    "doc": "incident_report.txt"
+  },
+  {
+    "q": "How many cartons were reported missing?",
+    "answerable": true,
+    "doc": "incident_report.txt"
+  },
+  {
+    "q": "What was the weather that night?",
+    "answerable": false
+  },
+  {
+    "q": "What is the van's registration number?",
+    "answerable": false
+  },
+  {
+    "q": "What is the value of the stolen goods in rupees?",
+    "answerable": false
+  },
+  {
+    "q": "Who is the owner of the warehouse?",
+    "answerable": false
+  },
+  {
+    "q": "What colour was Vikram's jacket?",
+    "answerable": false
+  },
+  {
+    "q": "Which police officer is investigating?",
+    "answerable": false
+  },
+  {
+    "q": "What is Arun's phone number?",
+    "answerable": false
+  },
+  {
+    "q": "Was any suspect arrested?",
+    "answerable": false
+  },
+  {
+    "q": "What brand is the forklift?",
+    "answerable": false
+  },
+  {
+    "q": "How long has Priya worked there?",
+    "answerable": false
+  }
+]

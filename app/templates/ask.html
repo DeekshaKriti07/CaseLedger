@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block content %}
+<section x-data="ask()">
+  <h1 class="text-2xl font-semibold">Ask the Case</h1>
+  <p class="text-sm text-gray-600">Answers are advisory. Check each excerpt before relying on it.</p>
+  <form class="my-4 flex gap-2" @submit.prevent="send()">
+    <label class="flex-1"><span class="sr-only">Question</span>
+      <input class="w-full border rounded p-2" x-model="question" minlength="3" maxlength="500" required placeholder="Who entered the warehouse after 10 PM?">
+    </label>
+    <button class="border rounded px-3" :disabled="busy" x-text="busy ? 'Searching…' : 'Ask'"></button>
+  </form>
+
+  <div role="status">
+    <p x-show="error" class="text-red-700" x-text="error"></p>
+    <template x-for="item in result?.blocked || []">
+      <p class="text-red-700" x-text="`Source ${item.evidence_id} failed integrity check (${item.reason}).`"></p>
+    </template>
+    <div x-show="result && !result.answerable && !error">
+      <strong>Insufficient evidence.</strong>
+      <span x-text="result?.abstain_reason"></span>
+    </div>
+    <p x-show="result?.answerable" class="text-lg" x-text="result?.answer"></p>
+  </div>
+
+  <template x-for="(cite, n) in result?.citations || []">
+    <details class="border rounded p-3 my-2">
+      <summary x-text="`[${n + 1}] ${cite.filename}, ${cite.location}: “${cite.quote}”`"></summary>
+      <pre class="whitespace-pre-wrap my-2" x-text="cite.excerpt"></pre>
+      <p class="text-sm break-all" x-text="`Holder: ${cite.holder} · SHA-256: ${cite.sha256}`"></p>
+    </details>
+  </template>
+</section>
+<script>
+function ask() {
+  return {
+    question: '', result: null, error: '', busy: false,
+    async send() {
+      this.busy = true; this.error = ''; this.result = null;
+      try {
+        const response = await fetch('/api/ask', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: this.question }),
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Request failed');
+        this.result = body;
+        this.error = body.error || '';
+      } catch (error) {
+        this.error = error.message;
+      }
+      this.busy = false;
+    },
+  };
+}
+</script>
+{% endblock %}
