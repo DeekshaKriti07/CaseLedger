@@ -59,3 +59,19 @@ def test_read_timeline_and_verify_all_respect_tampering(upload):
     assert meera.post("/api/verify-all").json()["failed"] == [bad["id"]]
     assert meera.get("/api/timeline").json()["excluded"] == 1
     assert as_user("anu").get("/api/timeline").status_code == 403
+
+
+def test_later_files_are_offered_earlier_subjects(upload, monkeypatch):
+    prompts = []
+
+    class Extractor:
+        def structured(self, system, schema, text):
+            prompts.append(system)
+            return schema(facts=[{"subject": "lorry seen", "type": "time",
+                                  "value": "22:30" if "22:30" in text else "21:45", "excerpt": text}])
+
+    monkeypatch.setattr(contradict.llm, "create_model", Extractor)
+    upload("a.txt", "Van came at 22:30.", "statement")
+    upload("b.txt", "Van came at 21:45.", "statement")
+    assert "lorry seen" not in prompts[0] and "lorry seen" in prompts[1]
+    assert len(as_user("meera").post("/api/contradictions/run").json()) == 1

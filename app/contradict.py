@@ -31,7 +31,11 @@ class Facts(BaseModel):
 def extract_facts(evidence_id: int) -> None:
     item = vault.get_evidence(evidence_id)
     text = "\n".join(b.text for b in extract.read_blocks(Path(item["path"])))
-    found = llm.create_model().structured(SYSTEM, Facts, text).facts
+    with db.get_conn() as conn:
+        known = [r["subject"] for r in conn.execute("SELECT DISTINCT subject FROM facts ORDER BY subject")]
+    # Each file is read separately, so offer earlier names to keep the same event comparable.
+    system = SYSTEM + ("\nReuse one of these subjects when it is the same event: " + "; ".join(known) if known else "")
+    found = llm.create_model().structured(system, Facts, text).facts
     with db.get_conn() as conn:
         if conn.execute("SELECT 1 FROM facts WHERE evidence_id = ?", (evidence_id,)).fetchone():
             return
