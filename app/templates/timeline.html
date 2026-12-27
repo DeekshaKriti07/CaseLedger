@@ -1,0 +1,14 @@
+{% extends "layout.html" %}{% block content %}
+<section x-data="{events:[], excluded:0, q:'', msg:'Loading…'}"
+  x-init="api('/api/timeline').then(r => { events = r.events; excluded = r.excluded; msg = events.length ? '' : 'No dated lines yet. Upload a CCTV log or chat export.' }).catch(x => msg = x.message)">
+  <h1>Case timeline</h1>
+  <p>Every dated line from trusted files, in time order.</p>
+  <p class="text-red-700" x-show="excluded" x-text="excluded + ' file(s) left out because the integrity check failed.'"></p>
+  <input x-model="q" placeholder="Filter, for example D2 or Vikram" aria-label="Filter timeline">
+  <p x-text="msg"></p>
+  <table><tr><th>When</th><th>What the record says</th><th>Source</th></tr>
+    <template x-for="e in events.filter(e => (e.text + e.source).toLowerCase().includes(q.toLowerCase()))">
+      <tr><td x-text="e.date + ' ' + e.time"></td><td x-text="e.text"></td><td x-text="e.source"></td></tr></template>
+  </table>
+</section>
+{% endblock %}

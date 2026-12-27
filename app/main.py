@@ -4,16 +4,16 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
-from app import audit, contradict, db, rag, transfers, vault
+from app import audit, contradict, db, rag, review, transfers, vault
 
 db.init_db()
 app = FastAPI(title="CaseLedger")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
-for module in (vault, rag, transfers, contradict):
+for module in (vault, rag, transfers, contradict, review):
     app.include_router(module.router)
 rag.rebuild_index()
 
-PAGES = {"/": "dashboard", "/transfers": "transfers", "/contradictions": "contradictions", "/audit": "audit"}
+PAGES = {"/": "dashboard", "/transfers": "transfers", "/contradictions": "contradictions", "/audit": "audit", "/timeline": "timeline"}
 
 
 def add_page(path: str, name: str) -> None:
@@ -47,5 +47,6 @@ def report(user: dict = Depends(vault.require_role("auditor"))):
         return {
             "chain": audit.verify_chain(),
             "evidence": rows("SELECT id, filename, holder, sha256 FROM evidence"),
+            "transfers": rows("SELECT evidence_id, from_user, to_user, reason, status, created_at FROM transfers"),
             "log": rows("SELECT ts, action, user, evidence_id FROM audit_log ORDER BY id DESC"),
         }

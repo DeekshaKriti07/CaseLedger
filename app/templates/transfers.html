@@ -15,8 +15,7 @@
     <template x-for="t in rows" :key="t.id"><tr><td x-text="t.filename"></td><td x-text="t.from_user + ' → ' + t.to_user"></td>
       <td x-text="t.reason"></td><td x-text="t.status"></td>
       <td><div x-show="t.status === 'PENDING'"><button @click="send('/api/transfers/' + t.id, {accept:true})">Acknowledge</button>
-        <button @click="send('/api/transfers/' + t.id, {accept:false, note: f.reason})">Reject</button></div></td></tr></template>
+        <button @click="send('/api/transfers/' + t.id, {accept:false, note: $refs.n.value})">Reject</button> <input x-ref="n" placeholder="Why reject?" aria-label="Rejection reason"></div></td></tr></template>
   </table>
-  <p class="text-sm text-gray-600 mt-2">To reject, type the reason in the Reason box first.</p>
 </section>
 {% endblock %}

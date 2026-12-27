@@ -44,3 +44,18 @@ def test_pages_summary_and_report(upload):
     assert anu.get("/api/summary").json()["Audit chain"] == "Valid"
     assert anu.get("/api/report").json()["chain"]["valid"]
     assert as_user("meera").get("/api/report").status_code == 403
+
+
+def test_read_timeline_and_verify_all_respect_tampering(upload):
+    good = upload("good.txt", "2026-03-12 22:15 Door D2 ENTRY")
+    bad = upload("bad.txt", "2026-03-12 21:00 Door D1 ENTRY")
+    meera = as_user("meera")
+    assert [e["time"] for e in meera.get("/api/timeline").json()["events"]] == ["21:00", "22:15"]
+    with db.get_conn() as conn:
+        path = conn.execute("SELECT path FROM evidence WHERE id = ?", (bad["id"],)).fetchone()[0]
+    open(path, "a").write("x")
+    assert meera.get(f"/api/evidence/{bad['id']}/content").status_code == 409
+    assert "D2" in meera.get(f"/api/evidence/{good['id']}/content").json()["text"]
+    assert meera.post("/api/verify-all").json()["failed"] == [bad["id"]]
+    assert meera.get("/api/timeline").json()["excluded"] == 1
+    assert as_user("anu").get("/api/timeline").status_code == 403

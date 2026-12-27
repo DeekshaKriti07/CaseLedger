@@ -183,7 +183,7 @@ def _cache_key(question: str, chunks: list[Indexed], trusted: dict[int, dict]) -
 
 def _result(**values) -> dict:
     base = {"answerable": False, "answer": None, "citations": [], "blocked": [],
-            "abstain_reason": None, "error": None}
+            "abstain_reason": None, "error": None, "passages": []}
     return {**base, **values}
 
 
@@ -220,7 +220,10 @@ def ask(question: str, user: str) -> dict:
     except llm.ModelUnavailable as error:
         logger.warning("Model unavailable: %s", error)
         audit.log_event("AI_QUERY", user, None, {"question": question, "error": str(error)})
-        return _result(error="The answer service is unavailable. Try again shortly.",
+        passages = [{"filename": trusted[c.evidence_id]["filename"], "location": c.location, "text": c.text}
+                    for c in chunks[:3]]
+        return _result(error="The AI is unavailable. These are the closest passages from trusted files.",
+                       passages=passages,
                        blocked=blocked_list)
     if reply is None:
         return abstain("The model did not return a valid answer")

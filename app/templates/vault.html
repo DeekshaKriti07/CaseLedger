@@ -17,6 +17,9 @@
   </form>
   <p role="status" class="text-sm" x-text="message"></p>
 
+  <button @click="verifyAll()">Verify all files</button>
+  <div x-show="doc"><h2 x-text="doc?.filename"></h2>
+    <button @click="doc = null">Close</button><pre class="whitespace-pre-wrap" x-text="doc?.text"></pre></div>
   <p x-show="loading">Loading…</p>
   <p x-show="!loading && !items.length">No evidence uploaded yet.</p>
   <div class="overflow-x-auto">
@@ -27,6 +30,7 @@
           <tr class="border-b align-top">
             <td class="py-2">
               <span x-text="item.filename"></span>
+              <button @click="read(item.id)">Read</button>
               <button class="underline ml-2" x-show="!item.indexed" @click="reindex(item.id)">Retry indexing</button>
             </td>
             <td x-text="item.doc_type"></td>
@@ -53,7 +57,7 @@
 <script>
 function vault() {
   return {
-    items: [], status: {}, events: {}, message: '', busy: false, loading: true,
+    doc: null, items: [], status: {}, events: {}, message: '', busy: false, loading: true,
     async call(url, options) {
       const response = await fetch(url, options);
       const body = await response.json().catch(() => ({}));
@@ -76,6 +80,14 @@ function vault() {
         await this.load();
       });
       this.busy = false;
+    },
+    read(id) { this.doc = null; this.message = ''; return this.guard(async () => { this.doc = await this.call(`/api/evidence/${id}/content`); }); },
+    verifyAll() {
+      return this.guard(async () => {
+        const r = await this.call('/api/verify-all', { method: 'POST' });
+        this.message = `Checked ${r.checked} files, ${r.failed.length} failed.`;
+        for (const item of this.items) this.status[item.id] = { status: r.failed.includes(item.id) ? 'FAILED' : 'MATCH' };
+      });
     },
     verify(id) { return this.guard(async () => { this.status[id] = await this.call(`/api/evidence/${id}/verify`); }); },
     history(id) { return this.guard(async () => { this.events[id] = await this.call(`/api/evidence/${id}/timeline`); }); },
