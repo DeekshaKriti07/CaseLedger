@@ -1,0 +1,19 @@
+{% extends "layout.html" %}{% block content %}
+<section x-data="{rows:[], msg:'', busy:false,
+  async go(url, body){ this.busy = true; this.msg = ''; try { await api(url, body); this.rows = await api('/api/flags') } catch(x) { this.msg = x.message } this.busy = false } }"
+  x-init="api('/api/flags').then(r => rows = r).catch(x => msg = x.message)">
+  <h1 class="text-2xl font-semibold">Contradiction review</h1>
+  <button :disabled="busy" @click="go('/api/contradictions/run', {})" x-text="busy ? 'Comparing…' : 'Run comparison'"></button>
+  <p role="status" x-text="msg"></p>
+  <p x-show="!rows.length" class="mt-3">No flags to review.</p>
+  <template x-for="g in rows" :key="g.id"><div class="border rounded-lg p-4 my-3">
+    <strong>Potential inconsistency, needs human review.</strong> <span x-text="g.reason"></span>
+    <div class="grid md:grid-cols-2 gap-3 my-2">
+      <blockquote class="border-l-4 pl-3"><b x-text="g.file_a"></b><p x-text="g.text_a"></p></blockquote>
+      <blockquote class="border-l-4 pl-3"><b x-text="g.file_b"></b><p x-text="g.text_b"></p></blockquote>
+    </div>
+    <template x-for="d in ['Dismissed','Confirmed','Follow-up']"><button @click="go('/api/flags/' + g.id + '/' + d, {})" x-text="d"></button></template>
+    <span x-text="g.decision ? 'Decision: ' + g.decision : ''"></span>
+  </div></template>
+</section>
+{% endblock %}

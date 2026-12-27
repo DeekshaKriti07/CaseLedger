@@ -6,9 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from dev.loader import load_missing_modules
 
-load_missing_modules()
 
 from app import db, llm, rag, vault
 

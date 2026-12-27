@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from app import audit, contradict, db, extract
+from app import audit, db, extract
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +115,7 @@ def index_evidence(evidence_id: int) -> dict:
         return {"indexed": False, "index_error": f"Indexing failed: {type(error).__name__}"}
     if row["doc_type"] == "statement":
         try:
+            from app import contradict
             contradict.extract_facts(evidence_id)
         except Exception as error:  # boundary: teammate module
             logger.exception("Fact extraction failed for evidence %s", evidence_id)

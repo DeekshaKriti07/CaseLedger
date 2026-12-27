@@ -1,0 +1,14 @@
+{% extends "layout.html" %}{% block content %}
+<section x-data="{r:null, msg:''}" x-init="api('/api/report').then(d => r = d).catch(x => msg = x.message)">
+  <h1 class="text-2xl font-semibold">Audit and custody report</h1>
+  <p x-text="msg"></p>
+  <div x-show="r">
+    <p class="font-semibold" x-text="r && (r.chain.valid ? 'Audit chain valid' : 'Audit chain BROKEN at entry ' + r.chain.broken_at)"></p>
+    <button class="print:hidden" @click="window.print()">Print or save as PDF</button>
+    <h2 class="font-semibold mt-4">Evidence</h2>
+    <table class="w-full text-xs"><template x-for="e in r?.evidence || []"><tr><td x-text="e.filename"></td><td x-text="e.holder"></td><td class="break-all" x-text="e.sha256"></td></tr></template></table>
+    <h2 class="font-semibold mt-4">Log</h2>
+    <table class="w-full text-xs"><template x-for="l in r?.log || []"><tr><td x-text="l.ts"></td><td x-text="l.action"></td><td x-text="l.user"></td><td x-text="l.evidence_id"></td></tr></template></table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layout.html" %}{% block content %}
+<section x-data="{d:{}, e:''}" x-init="api('/api/summary').then(r => d = r).catch(x => e = x.message)">
+  <h1 class="text-2xl font-semibold">Case overview</h1>
+  <p class="text-sm text-gray-600">Submit → Seal → Transfer → Analyze</p>
+  <p class="text-red-700" x-text="e"></p>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+    <template x-for="[label, value] in Object.entries(d)"><div class="border rounded-lg p-4">
+      <div class="text-sm text-gray-600" x-text="label"></div><div class="text-3xl font-semibold" x-text="value"></div>
+    </div></template>
+  </div>
+</section>
+{% endblock %}

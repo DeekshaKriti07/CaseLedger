@@ -13,9 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 workdir = Path(tempfile.mkdtemp())
 os.environ["CASELEDGER_DB"] = str(workdir / "eval.db")
 
-from dev.loader import load_missing_modules
 
-load_missing_modules()
 
 from dotenv import load_dotenv
 

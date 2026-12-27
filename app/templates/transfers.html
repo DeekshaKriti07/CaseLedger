@@ -1,0 +1,22 @@
+{% extends "layout.html" %}{% block content %}
+<section x-data="{files:[], rows:[], f:{evidence_id:'', to_user:'ravi', reason:''}, msg:'',
+  async load(){ try { this.files = await api('/api/evidence'); this.rows = await api('/api/transfers') } catch(x) { this.msg = x.message } },
+  async send(url, body){ try { await api(url, body); this.msg = 'Saved' } catch(x) { this.msg = x.message } await this.load() } }" x-init="load()">
+  <h1 class="text-2xl font-semibold">Custody transfers</h1>
+  <form class="flex flex-wrap gap-2 my-3" @submit.prevent="send('/api/transfers', f)">
+    <select x-model="f.evidence_id" required><option value="">Select file</option>
+      <template x-for="i in files"><option :value="i.id" x-text="i.filename + ' (held by ' + i.holder + ')'"></option></template></select>
+    <select x-model="f.to_user"><option>ravi</option><option>meera</option></select>
+    <input class="flex-1" x-model="f.reason" placeholder="Reason" required minlength="3">
+    <button>Request transfer</button>
+  </form>
+  <p role="status" x-text="msg"></p>
+  <table class="w-full text-sm"><tr><th>File</th><th>From → To</th><th>Reason</th><th>Status</th><th></th></tr>
+    <template x-for="t in rows" :key="t.id"><tr><td x-text="t.filename"></td><td x-text="t.from_user + ' → ' + t.to_user"></td>
+      <td x-text="t.reason"></td><td x-text="t.status"></td>
+      <td><div x-show="t.status === 'PENDING'"><button @click="send('/api/transfers/' + t.id, {accept:true})">Acknowledge</button>
+        <button @click="send('/api/transfers/' + t.id, {accept:false, note: f.reason})">Reject</button></div></td></tr></template>
+  </table>
+  <p class="text-sm text-gray-600 mt-2">To reject, type the reason in the Reason box first.</p>
+</section>
+{% endblock %}

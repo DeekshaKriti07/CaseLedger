@@ -46,9 +46,9 @@ def model_name() -> str:
     return os.getenv(f"{provider.upper()}_MODEL", DEFAULT_MODELS.get(provider, ""))
 
 
-def _json_instructions() -> str:
-    schema = json.dumps(ModelAnswer.model_json_schema())
-    return f"{SYSTEM_PROMPT}\nReply with one JSON object matching this schema:\n{schema}"
+def _json_instructions(system: str, model: type[BaseModel]) -> str:
+    schema = json.dumps(model.model_json_schema())
+    return f"{system}\nReply with one JSON object matching this schema:\n{schema}"
 
 
 def _post_json(url: str, payload: dict, headers: dict, timeout: float) -> dict:
@@ -93,7 +93,15 @@ class GeminiModel:
                 continue
         return None
 
-    def _generate(self, prompt: str) -> str:
+    def structured(self, system: str, schema: type[BaseModel], prompt: str):
+        for _ in range(2):
+            try:
+                return schema.model_validate_json(self._generate(prompt, system, schema))
+            except ValidationError:
+                continue
+        raise ModelUnavailable("The model returned invalid output")
+
+    def _generate(self, prompt: str, system: str = SYSTEM_PROMPT, schema: type[BaseModel] = ModelAnswer) -> str:
         import httpx
         from google import genai
         from google.genai import errors, types
@@ -103,9 +111,9 @@ class GeminiModel:
         if self._client is None:
             self._client = genai.Client(http_options=types.HttpOptions(timeout=TIMEOUT_MS))
         config = types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system,
             response_mime_type="application/json",
-            response_schema=ModelAnswer,
+            response_schema=schema,
         )
         for delay in (*RETRY_DELAYS, None):
             try:
@@ -124,13 +132,13 @@ class GeminiModel:
 
 
 class GroqModel(GeminiModel):
-    def _generate(self, prompt: str) -> str:
+    def _generate(self, prompt: str, system: str = SYSTEM_PROMPT, schema: type[BaseModel] = ModelAnswer) -> str:
         key = os.getenv("GROQ_API_KEY")
         if not key:
             raise ModelUnavailable("GROQ_API_KEY is not set")
         body = _post_json(GROQ_URL, {
             "model": model_name(),
-            "messages": [{"role": "system", "content": _json_instructions()},
+            "messages": [{"role": "system", "content": _json_instructions(system, schema)},
                          {"role": "user", "content": prompt}],
             "response_format": {"type": "json_object"},
             "temperature": 0,
@@ -139,13 +147,13 @@ class GroqModel(GeminiModel):
 
 
 class OllamaModel(GeminiModel):
-    def _generate(self, prompt: str) -> str:
+    def _generate(self, prompt: str, system: str = SYSTEM_PROMPT, schema: type[BaseModel] = ModelAnswer) -> str:
         host = os.getenv("OLLAMA_HOST_URL", "http://localhost:11434").rstrip("/")
         body = _post_json(f"{host}/api/chat", {
             "model": model_name(),
-            "messages": [{"role": "system", "content": _json_instructions()},
+            "messages": [{"role": "system", "content": _json_instructions(system, schema)},
                          {"role": "user", "content": prompt}],
-            "format": ModelAnswer.model_json_schema(),
+            "format": schema.model_json_schema(),
             "stream": False,
             # The default context window can silently truncate the excerpts.
             "options": {"temperature": 0, "num_ctx": 8192},

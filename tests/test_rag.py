@@ -101,7 +101,7 @@ def test_invalid_model_output_is_retried_once(monkeypatch):
 
 
 def test_pages_and_role_checks(upload):
-    from dev.server import app
+    from app.main import app
 
     client = TestClient(app)
     assert client.get("/vault").status_code == 200
