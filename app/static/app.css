@@ -1,0 +1,40 @@
+
+:root{--desk:#0c1726;--manila:#c3ccd8;--paper:#ffffff;--ink:#0c1726;--faded:#4a5668;--rule:#cdd4de;--stamp:#b3172b;--tape:#b3172b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 Charter,Georgia,serif;background:var(--desk) url(/static/scene.svg?v=5) center top/1200px 900px repeat fixed}
+.top,.tabs,main{width:min(940px,100% - 2rem);margin-inline:auto}
+.top h2{color:#fff}.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;padding:1.5rem 0 1.25rem;color:var(--manila);border-bottom:0}
+.top h2{margin:0;font:700 2rem/1.1 "American Typewriter","Courier New",monospace}
+.top p{margin:.25rem 0 0;font-style:italic}
+.tabs{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
+.tabs a{color:var(--ink);background:#8996a8;text-decoration:none;padding:.45rem 1.1rem;border-radius:9px 14px 0 0;font:15px "American Typewriter","Courier New",monospace}
+.tabs a:hover{background:#a6b1c0}.tabs a.on{background:var(--manila);padding-block:.75rem .6rem;font-weight:700}
+main{background:var(--manila);padding:14px;border-radius:0 6px 6px 6px;margin-bottom:5rem;box-shadow:0 18px 40px #0009}
+section{background:var(--paper);padding:2rem 2.25rem 2.5rem;min-height:420px;border:1px solid var(--rule)}
+h1,h2,h3{font-family:"American Typewriter","Courier New",monospace}
+h1{margin:0 0 .4rem;font-size:1.75rem;border-bottom:3px double var(--ink);padding-bottom:.5rem}
+button{font:700 14px "American Typewriter","Courier New",monospace;background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:2px;padding:.45rem 1rem;cursor:pointer;margin:.1rem}
+button:hover{background:var(--stamp);border-color:var(--stamp)}button:disabled{opacity:.5}
+input,select{font:inherit;background:#f7f9fc;color:var(--ink);border:1px solid #7d8999;border-radius:2px;padding:.4rem .6rem}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:1rem}
+th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:700 14px "American Typewriter","Courier New",monospace;border-bottom:2px solid var(--ink)}
+code{font-family:"Courier New",monospace}
+details,blockquote{margin:.75rem 0;padding:.75rem 1rem;border:1px dashed #7d8999;background:#f7f9fc}
+.flex{display:flex}.flex-wrap{flex-wrap:wrap}.flex-1{flex:1}.items-end{align-items:flex-end}.block{display:block}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(2,1fr)}
+.gap-2{gap:.5rem}.gap-3{gap:.75rem}.my-2,.my-3,.my-4{margin-block:1rem}.mt-2,.mt-3,.mt-4{margin-top:1.25rem}
+.border.rounded-lg{background:#f7f9fc;border:1px solid var(--rule);border-top:6px solid var(--manila);padding:1rem 1.25rem;box-shadow:2px 3px 0 #0002}
+.text-xs{font-size:.78rem}.text-sm{font-size:.9rem}.text-lg{font-size:1.15rem}.text-3xl{font:700 2.4rem "American Typewriter","Courier New",monospace}
+.font-semibold{font-weight:700}.text-gray-600{color:var(--faded)}
+.text-red-700,.text-green-700{display:inline-block;font-family:"American Typewriter","Courier New",monospace;font-weight:700}
+.text-red-700{color:var(--stamp)}.text-green-700{color:#0c1726}
+strong.text-red-700,strong.text-green-700{border:3px double currentColor;padding:0 .5rem;transform:rotate(-4deg)}
+.break-all{word-break:break-all}.whitespace-pre-wrap{white-space:pre-wrap}.overflow-x-auto{overflow-x:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(min-width:800px){.md\:grid-cols-4{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){section{padding:1.25rem}}
+@media print{body{background:#fff}.top,.tabs,button{display:none}main,section{background:#fff;box-shadow:none;border:0;padding:0}}
+
+main{border-top:5px solid var(--stamp)}button:hover{color:#fff}.tabs a.on{box-shadow:inset 0 4px 0 var(--stamp)}

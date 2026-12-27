@@ -1,10 +1,14 @@
 """CaseLedger web application."""
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 
 from app import audit, contradict, db, rag, transfers, vault
 
 db.init_db()
 app = FastAPI(title="CaseLedger")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 for module in (vault, rag, transfers, contradict):
     app.include_router(module.router)
 rag.rebuild_index()
