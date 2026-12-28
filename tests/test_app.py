@@ -75,3 +75,20 @@ def test_later_files_are_offered_earlier_subjects(upload, monkeypatch):
     upload("b.txt", "Van came at 21:45.", "statement")
     assert "lorry seen" not in prompts[0] and "lorry seen" in prompts[1]
     assert len(as_user("meera").post("/api/contradictions/run").json()) == 1
+
+
+def test_delete_removes_content_but_keeps_history(upload):
+    item = upload("a.txt", LOG)
+    url = f"/api/evidence/{item['id']}"
+    meera = as_user("meera")
+    assert meera.get(url + "/download").text == LOG
+    assert as_user("ravi").post(url + "/delete", json={"reason": "mistake"}).status_code == 403
+    assert meera.post(url + "/delete", json={"reason": "   "}).status_code == 400
+    assert meera.post(url + "/delete", json={"reason": "wrong upload"}).status_code == 200
+    assert meera.get("/api/evidence").json() == []
+    assert meera.get(url + "/content").status_code == 404
+    with db.get_conn() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 0
+        actions = [r["action"] for r in conn.execute("SELECT action FROM audit_log")]
+    assert {"EVIDENCE_UPLOADED", "EVIDENCE_DELETED"} <= set(actions)
+    assert as_user("anu").get("/api/summary").json()["Audit chain"] == "Valid"

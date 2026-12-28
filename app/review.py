@@ -3,8 +3,10 @@ import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
-from app import audit, db, extract, integrity, vault
+from app import audit, db, extract, integrity, rag, vault
 
 router = APIRouter(prefix="/api")
 STAMP = re.compile(r"^\[?(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\]?\s+(.+)$")
@@ -49,3 +51,48 @@ def timeline(user: dict = Depends(reader)):
                                "source": f"{item['filename']}, {block.location}"})
     events.sort(key=lambda e: (e["date"], e["time"]))
     return {"events": events, "excluded": len(blocked)}
+
+
+class Removal(BaseModel):
+    reason: str = Field(min_length=3, max_length=300)
+
+
+@router.get("/evidence/{evidence_id}/download")
+def download(evidence_id: int, user: dict = Depends(reader)):
+    try:
+        item = vault.get_evidence(evidence_id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    if vault.integrity_problem(item):
+        raise HTTPException(409, "Integrity check failed, so the file is not released")
+    audit.log_event("EVIDENCE_DOWNLOADED", user["name"], evidence_id, {})
+    return FileResponse(item["path"], filename=item["filename"])
+
+
+@router.post("/evidence/{evidence_id}/delete")
+def delete(evidence_id: int, body: Removal, user: dict = Depends(vault.require_role("investigator"))):
+    """Remove the file and everything derived from it. The audit history is never removed."""
+    reason = body.reason.strip()
+    if len(reason) < 3:
+        raise HTTPException(400, "Give a reason for deleting")
+    with db.get_conn() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        item = conn.execute("SELECT * FROM evidence WHERE id = ?", (evidence_id,)).fetchone()
+        if not item:
+            raise HTTPException(404, "Evidence not found")
+        if item["holder"] != user["name"]:
+            raise HTTPException(403, "Only the current holder can delete this file")
+        if conn.execute("SELECT 1 FROM transfers WHERE evidence_id = ? AND status = 'PENDING'",
+                        (evidence_id,)).fetchone():
+            raise HTTPException(409, "Resolve the pending transfer first")
+        facts = "SELECT id FROM facts WHERE evidence_id = ?"
+        conn.execute(f"DELETE FROM flags WHERE fact_a IN ({facts}) OR fact_b IN ({facts})",
+                     (evidence_id, evidence_id))
+        for table in ("facts", "chunks"):
+            conn.execute(f"DELETE FROM {table} WHERE evidence_id = ?", (evidence_id,))
+        conn.execute("DELETE FROM evidence WHERE id = ?", (evidence_id,))
+    audit.log_event("EVIDENCE_DELETED", user["name"], evidence_id,
+                    {"filename": item["filename"], "sha256": item["sha256"], "reason": reason})
+    Path(item["path"]).unlink(missing_ok=True)
+    rag.rebuild_index()
+    return {"deleted": item["filename"]}

@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CaseLedger</title>
-  <link rel="stylesheet" href="/static/app.css?v=5">
+  <title>CaseLedger | Evidence desk</title>
+  <link rel="stylesheet" href="/static/app.css?v=6">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <script>
     if (!/(?:^|; )user=[^;]+/.test(document.cookie)) document.cookie = 'user=meera; path=/; SameSite=Strict';
   </script>
@@ -19,8 +20,17 @@
   <script defer src="/static/alpine.min.js"></script>
 </head>
 <body>
-  <header class="top">
-    <div><h2>CaseLedger</h2><p>Warehouse theft, case 001. A fictional training file.</p></div>
+  <header class="nav">
+    <a class="brand" href="/"><img src="/static/favicon.svg" alt="" width="30" height="30">CaseLedger</a>
+    <nav>
+      <a href="/" class="{{ 'on' if request.url.path == '/' }}">Case desk</a>
+      <a href="/vault" class="{{ 'on' if request.url.path == '/vault' }}">Evidence</a>
+      <a href="/timeline" class="{{ 'on' if request.url.path == '/timeline' }}">Timeline</a>
+      <a href="/transfers" class="{{ 'on' if request.url.path == '/transfers' }}">Custody</a>
+      <a href="/ask" class="{{ 'on' if request.url.path == '/ask' }}">Ask the case</a>
+      <a href="/contradictions" class="{{ 'on' if request.url.path == '/contradictions' }}">Contradictions</a>
+      <a href="/audit" class="{{ 'on' if request.url.path == '/audit' }}">Audit report</a>
+      </nav>
     <label>On duty
       <select id="user" onchange="document.cookie = 'user=' + this.value + '; path=/; SameSite=Strict'; location.reload()">
         <option value="meera">Meera, investigator</option>
@@ -29,15 +39,6 @@
       </select>
     </label>
   </header>
-  <nav class="tabs">
-    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Case desk</a>
-    <a href="/vault" class="{{ 'on' if request.url.path == '/vault' }}">Evidence</a>
-    <a href="/timeline" class="{{ 'on' if request.url.path == '/timeline' }}">Timeline</a>
-    <a href="/transfers" class="{{ 'on' if request.url.path == '/transfers' }}">Custody</a>
-    <a href="/ask" class="{{ 'on' if request.url.path == '/ask' }}">Ask the case</a>
-    <a href="/contradictions" class="{{ 'on' if request.url.path == '/contradictions' }}">Contradictions</a>
-    <a href="/audit" class="{{ 'on' if request.url.path == '/audit' }}">Audit report</a>
-    </nav>
   <main>{% block content %}{% endblock %}</main>
   <script>document.getElementById('user').value = document.cookie.match(/(?:^|; )user=([^;]*)/)[1];</script>
 </body>

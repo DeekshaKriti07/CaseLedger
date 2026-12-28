@@ -38,3 +38,28 @@ strong.text-red-700,strong.text-green-700{border:3px double currentColor;padding
 @media print{body{background:#fff}.top,.tabs,button{display:none}main,section{background:#fff;box-shadow:none;border:0;padding:0}}
 
 main{border-top:5px solid var(--stamp)}button:hover{color:#fff}.tabs a.on{box-shadow:inset 0 4px 0 var(--stamp)}
+
+/* Navigation bar */
+.nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;padding:.6rem 1.5rem;background:#fff;border-bottom:4px solid var(--stamp)}
+.brand{display:flex;align-items:center;gap:.5rem;color:var(--ink);text-decoration:none;font:700 1.3rem "American Typewriter","Courier New",monospace}
+.nav nav{display:flex;flex-wrap:wrap;gap:.25rem;flex:1}
+.nav nav a{color:var(--ink);text-decoration:none;padding:.4rem .7rem;border-radius:6px;font:500 14px system-ui,sans-serif}
+.nav nav a:hover{background:#e8ecf2}.nav nav a.on{background:var(--ink);color:#fff}
+.nav label{font:14px system-ui,sans-serif}
+/* Content and controls */
+main{width:min(1120px,100% - 2rem);margin:2rem auto 5rem;border-radius:10px;padding:0;background:#fff;border:0;overflow:hidden}
+section{border:0;padding:2rem}
+body,button,input,select,.btn{font-family:system-ui,-apple-system,sans-serif}
+body{font-size:15px}
+button,.btn{display:inline-block;font:600 13px/1.4 system-ui,-apple-system,sans-serif;background:#fff;color:var(--ink);border:1px solid #9aa6b8;border-radius:6px;padding:.4rem .75rem;margin:0;text-decoration:none;white-space:nowrap;cursor:pointer}
+button:hover,.btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+form button{background:var(--ink);border-color:var(--ink);color:#fff;padding:.55rem 1.1rem}
+button.danger{color:var(--stamp);border-color:var(--stamp)}button.danger:hover{background:var(--stamp);color:#fff}
+.toolbar{display:flex;justify-content:flex-end;margin:.5rem 0}
+.actions{display:flex;flex-wrap:wrap;gap:.35rem}
+th{font:600 13px system-ui,sans-serif;color:var(--faded)}
+.files td{vertical-align:middle;padding:.7rem .5rem}
+.tag{display:inline-block;font-size:12px;color:var(--faded);border:1px solid var(--rule);border-radius:999px;padding:0 .55rem}
+.viewer{background:#f7f9fc;border:1px solid var(--rule);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}
+.viewer h2{margin:0 0 .5rem;font-size:1.1rem}
+@media print{.nav{display:none}}
