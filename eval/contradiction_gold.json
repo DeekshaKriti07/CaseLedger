@@ -1,0 +1,14 @@
+[
+  {"id": "C1", "expect": "time", "a": "Kiran left the office at 18:00.", "b": "Kiran left the office at 19:30."},
+  {"id": "C2", "expect": "time", "a": "The blue truck arrived at 9:15 pm.", "b": "The blue truck arrived at 22:40."},
+  {"id": "C3", "expect": "quantity", "a": "I counted five boxes on the loading dock.", "b": "I counted 9 boxes on the loading dock."},
+  {"id": "C4", "expect": "quantity", "a": "There were 3 people standing at the north gate.", "b": "There were six people standing at the north gate."},
+  {"id": "C5", "expect": "date", "a": "The new lock was installed on 4 March 2026.", "b": "The new lock was installed on 2026-03-09."},
+  {"id": "C6", "expect": "place", "a": "Meena parked her scooter behind the canteen.", "b": "Meena parked her scooter in the basement garage."},
+  {"id": "S1", "expect": null, "a": "The delivery arrived at 10:15 pm.", "b": "The delivery arrived at 22:15."},
+  {"id": "S2", "expect": null, "a": "The security alarm rang at 23:00.", "b": "The security alarm rang at 23:05."},
+  {"id": "S3", "expect": null, "a": "I saw four drums in the storeroom.", "b": "I saw 4 drums in the storeroom."},
+  {"id": "S4", "expect": null, "a": "The audit took place on 2 March 2026.", "b": "The audit took place on 2026-03-02."},
+  {"id": "S5", "expect": null, "a": "Ravi left his bag near the reception desk.", "b": "Ravi left his bag by reception."},
+  {"id": "S6", "expect": null, "a": "Lunch was served at 13:00.", "b": "The night shift began at 21:00."}
+]
