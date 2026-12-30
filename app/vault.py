@@ -118,7 +118,7 @@ def index_evidence(evidence_id: int) -> dict:
             from app import contradict
             contradict.extract_facts(evidence_id)
         except Exception as error:  # boundary: teammate module
-            logger.warning("Fact extraction skipped for evidence %s: %s", evidence_id, error)
+            logger.exception("Fact extraction failed for evidence %s", evidence_id)
             result["facts_error"] = f"Fact extraction failed: {type(error).__name__}"
     return result
 
